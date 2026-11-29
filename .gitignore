@@ -1,0 +1,31 @@
+# Node.js dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Local configuration
+*.local
+
+# Logs
+*.log
+logs/
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+
+# Java / Maven build output
+target/
+
+# Application uploads and runtime data
+uploads/

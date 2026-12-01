@@ -6,6 +6,7 @@ import BlogDetailsPage from "./features/blog/pages/BlogDetailsPage"
 import NotFoundPage from "./pages/NotFoundPage";
 import CategoriesPage from "./features/category/pages/CategoriesPage";
 import CategoryPage from "./features/category/pages/CategoryPage";
+import AboutPage from "./pages/AboutPage"
 
 function App() {
   return (
@@ -16,6 +17,7 @@ function App() {
           <Route path="/blog/:slug" element={<BlogDetailsPage />} />
           <Route path="/categories" element={<CategoriesPage />} />
           <Route path="/categories/:slug" element={<CategoryPage />} />
+          <Route path="/about" element={<AboutPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

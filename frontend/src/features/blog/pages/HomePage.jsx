@@ -1,37 +1,57 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import BlogListItem from "../../blog/components/BlogListItem";
-import blogs from "../../blog/data/blogs";
 import Pagination from "../components/Pagination";
-
-const PAGE_SIZE = 5;
+import { getBlogs } from "../api/blogApi";
 
 function HomePage() {
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   
-
-  const categories = [...new Set(blogs.map((blog) => blog.category))];
-
-  const [selectedCategory, setSelectedCategory] = useState("");
-
-  const filteredBlogs = blogs.filter((blog) => {
-    const matchesSearch =
-      blog.title.toLowerCase().includes(search.toLowerCase()) ||
-      blog.summary.toLowerCase().includes(search.toLowerCase());
-
-    const matchesCategory =
-      selectedCategory === "" || blog.category === selectedCategory;
-
-    return matchesSearch && matchesCategory;
+  const [blogPage, setBlogPage] = useState({
+    content: [],
+    page: 0,
+    size: 10,
+    totalElements: 0,
+    totalPages: 0,
+    first: true,
+    last: true
   });
 
-  // Calculation for pagination values
-  const startIndex = (currentPage - 1) * PAGE_SIZE;
-  const endIndex = startIndex + PAGE_SIZE;
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  const paginatedBlogs = filteredBlogs.slice(startIndex, endIndex);
-  const totalPages = Math.ceil(filteredBlogs.length / PAGE_SIZE);
+  useEffect(() => {
+    async function loadBlogs() {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const data = await getBlogs({
+          page: currentPage - 1,
+          size: 10,
+          search: search,
+        });
+
+        setBlogPage(data);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadBlogs();
+
+  }, [currentPage, search]);
+
+  if (loading) {
+    return <p> Loading blogs...</p>
+  }
+
+  if (error) {
+    return <p>{error}</p>
+  }
 
   return (
     <main className="mx-auto w-full max-w-3xl px-6 py-12">
@@ -58,25 +78,9 @@ function HomePage() {
         placeholder="Search articles..."
       />
 
-      <select
-        className="mt-4 w-full rounded-lg border border-border px-4 py-3"
-        value={selectedCategory}
-        onChange={(event) => {
-          setSelectedCategory(event.target.value);
-          setCurrentPage(1);
-        }}
-      >
-        <option value="">All Categories</option>
-        {categories.map((category) => (
-          <option key={category} value={category}>
-            {category}
-          </option>
-        ))}
-      </select>
 
-
-      {paginatedBlogs.length > 0 ? (
-        paginatedBlogs.map((blog) => (
+      {blogPage.content.length > 0 ? (
+        blogPage.content.map((blog) => (
           <BlogListItem key={blog.id} blog={blog} />
         ))
       ) : (
@@ -87,7 +91,7 @@ function HomePage() {
 
       <Pagination 
         currentPage={currentPage}
-        totalPages={totalPages}
+        totalPages={blogPage.totalPages}
         onPageChange={setCurrentPage}
       />
       

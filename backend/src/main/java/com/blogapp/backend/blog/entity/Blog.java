@@ -20,6 +20,9 @@ public class Blog {
     @Column(nullable = false, length = 255)
     private String slug;
 
+    @Column(nullable = false, length = 500)
+    private String summary;
+
     @Column(nullable = false, columnDefinition = "TEXT")
     private String content;
 
@@ -39,7 +42,7 @@ public class Blog {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
-    protected Blog() {
+    public  Blog() {
     }
 
     @PrePersist 
@@ -74,6 +77,14 @@ public class Blog {
         this.slug = slug;
     }
 
+    public String getSummary() {
+        return summary;
+    }
+
+    public void setSummary(String summary) {
+        this.summary = summary;
+    }
+
     public String getContent() {
         return content;
     }
@@ -100,6 +111,10 @@ public class Blog {
 
     public String getStatus() {
         return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
     }
 
     public Instant getCreatedAt() {

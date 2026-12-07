@@ -14,6 +14,7 @@ import com.blogapp.backend.blog.dto.BlogCreateRequest;
 import com.blogapp.backend.blog.dto.BlogDetailsResponse;
 import com.blogapp.backend.blog.dto.BlogPageResponse;
 import com.blogapp.backend.blog.dto.BlogSummaryResponse;
+import com.blogapp.backend.blog.dto.BlogUpdateRequest;
 import com.blogapp.backend.blog.entity.Blog;
 import com.blogapp.backend.blog.repository.BlogRepository;
 import com.blogapp.backend.blog.specifications.BlogSpecification;
@@ -142,6 +143,68 @@ public class BlogService {
             saveBlog.getUpdatedAt()
         );
 
+    }
+
+
+    @Transactional 
+    public BlogDetailsResponse updateBlog(Long id, BlogUpdateRequest request) {
+
+        // Find existing blog
+        Blog blog = blogRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "Blog not found with ID: " + id
+            ));
+        
+        // Extract and validate blog title
+        String title = request.getTitle().trim();
+        
+        if (blogRepository.existsByTitleIgnoreCaseAndIdNot(title, id)) {
+            throw new DuplicateResourceException(
+                "Blog title already exists"
+            );
+        }
+
+        // Find category id
+        Category category = null;
+
+        if (request.getCategoryId() != null) {
+            category = categoryRepository.findById(request.getCategoryId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                    "Category not found with ID: " + request.getCategoryId()
+                ));
+        }
+
+        // Normalize content and summary
+        String content = request.getContent().trim();
+        String summary = request.getSummary();
+
+        if (summary == null || summary.isBlank()) {
+            summary = generateSummary(content);
+        } else {
+            summary = summary.trim();
+        }
+
+        // Update Entity
+        blog.setTitle(title);
+        blog.setContent(content);
+        blog.setSummary(summary);
+        blog.setCategory(category);
+
+        Blog updatedBlog = blogRepository.save(blog);
+
+
+        return mapToDetailsResponse(updatedBlog);
+    }
+
+    @Transactional 
+    public void deleteBlog(Long id) {
+        if (!blogRepository.existsById(id)) {
+            throw new ResourceNotFoundException(
+                "Blog not found with ID: " + id
+            );
+        }
+
+         blogRepository.deleteById(id);
     }
 
 

@@ -2,9 +2,11 @@ package com.blogapp.backend.blog.controller;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -13,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.blogapp.backend.blog.dto.BlogCreateRequest;
 import com.blogapp.backend.blog.dto.BlogDetailsResponse;
 import com.blogapp.backend.blog.dto.BlogPageResponse;
+import com.blogapp.backend.blog.dto.BlogUpdateRequest;
 import com.blogapp.backend.blog.service.BlogService;
 
 import jakarta.validation.Valid;
@@ -59,5 +62,20 @@ public class BlogController {
             .status(HttpStatus.CREATED)
             .body(blogService.createBlog(request)
         );
+    }
+
+    @PutMapping("/admin/blogs/{id}")
+    public ResponseEntity<BlogDetailsResponse> updateBlog(
+        @PathVariable Long id, 
+        @Valid @RequestBody BlogUpdateRequest request
+    ) {
+        return ResponseEntity.ok(blogService.updateBlog(id, request));
+    }
+
+    @DeleteMapping("/admin/blogs/{id}")
+    public ResponseEntity<Void> deleteBlog(@PathVariable Long id) {
+        blogService.deleteBlog(id);
+        
+        return ResponseEntity.noContent().build();
     }
 }

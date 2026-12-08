@@ -78,21 +78,6 @@ public class CategoryService {
         );
     }
 
-
-
-    public String generateUniqueSlug(String name) {
-        String baseSlug = SlugGenerator.generate(name);
-
-        String slug = baseSlug;
-        int counter = 2;
-
-        while (categoryRepository.existsBySlug(slug)) {
-            slug = baseSlug + "-" + counter;
-            counter++;
-        }
-        return slug;
-    }
-
     public CategoryResponse updateCategory(
         Long id,
         CategoryUpdateRequest request
@@ -134,5 +119,17 @@ public class CategoryService {
 
 
     
+    public String generateUniqueSlug(String name) {
+        String baseSlug = SlugGenerator.generate(name);
+
+        String slug = baseSlug;
+        int counter = 2;
+
+        while (categoryRepository.existsBySlug(slug)) {
+            slug = baseSlug + "-" + counter;
+            counter++;
+        }
+        return slug;
+    }    
     
 }

@@ -1,6 +1,9 @@
 package com.blogapp.backend.blog.controller;
 
+import javax.print.attribute.standard.Media;
+
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -10,13 +13,16 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.blogapp.backend.blog.dto.BlogCreateRequest;
 import com.blogapp.backend.blog.dto.BlogDetailsResponse;
 import com.blogapp.backend.blog.dto.BlogPageResponse;
 import com.blogapp.backend.blog.dto.BlogUpdateRequest;
 import com.blogapp.backend.blog.service.BlogService;
+import com.blogapp.backend.image.service.ImageService;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -54,28 +60,37 @@ public class BlogController {
     }
 
 
-    @PostMapping("/admin/blogs")
+    @PostMapping(
+        value = "/admin/blogs",
+        consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    )
     public ResponseEntity<BlogDetailsResponse> createBlog(
-        @Valid @RequestBody BlogCreateRequest request
+        @Valid @RequestPart("blog")  BlogCreateRequest request,
+        @RequestPart(value = "image", required = false) MultipartFile image
     ) {
-        return  ResponseEntity
-            .status(HttpStatus.CREATED)
-            .body(blogService.createBlog(request)
-        );
+        BlogDetailsResponse response = blogService.createBlog(request, image);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response);
     }
 
-    @PutMapping("/admin/blogs/{id}")
+    @PutMapping(
+        value = "/admin/blogs/{id}",
+        consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    )
     public ResponseEntity<BlogDetailsResponse> updateBlog(
         @PathVariable Long id, 
-        @Valid @RequestBody BlogUpdateRequest request
+        @Valid @RequestPart("blog") BlogUpdateRequest request,
+        @RequestPart(value = "image", required = false) MultipartFile image
     ) {
-        return ResponseEntity.ok(blogService.updateBlog(id, request));
+        return ResponseEntity.ok(blogService.updateBlog(id, request, image));
     }
 
     @DeleteMapping("/admin/blogs/{id}")
     public ResponseEntity<Void> deleteBlog(@PathVariable Long id) {
         blogService.deleteBlog(id);
-        
+
         return ResponseEntity.noContent().build();
     }
 }

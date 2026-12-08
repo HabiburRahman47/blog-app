@@ -1,6 +1,7 @@
 package com.blogapp.backend.blog.service;
 
 import java.util.List;
+import java.util.Objects;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -9,6 +10,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.blogapp.backend.blog.dto.BlogCreateRequest;
 import com.blogapp.backend.blog.dto.BlogDetailsResponse;
@@ -22,6 +26,7 @@ import com.blogapp.backend.category.entity.Category;
 import com.blogapp.backend.category.repository.CategoryRepository;
 import com.blogapp.backend.exception.DuplicateResourceException;
 import com.blogapp.backend.exception.ResourceNotFoundException;
+import com.blogapp.backend.image.service.ImageService;
 import com.blogapp.backend.utils.SlugGenerator;
 
 @Service  
@@ -29,13 +34,16 @@ public class BlogService {
 
     private final BlogRepository blogRepository;
     private final CategoryRepository categoryRepository;
+    private final ImageService imageService;
 
     public BlogService(
         BlogRepository blogRepository,
-        CategoryRepository categoryRepository
+        CategoryRepository categoryRepository,
+        ImageService imageService
     ) {
         this.blogRepository = blogRepository;
         this.categoryRepository = categoryRepository;
+        this.imageService = imageService;
     }
 
     @Transactional(readOnly = true) 
@@ -88,7 +96,11 @@ public class BlogService {
     }
     
     @Transactional 
-    public BlogDetailsResponse createBlog(BlogCreateRequest request) {
+    public BlogDetailsResponse createBlog(
+        BlogCreateRequest request,
+        MultipartFile image
+    ) {
+        // 1. Normalize and validate title
         String title = request.getTitle().trim();
 
         if (blogRepository.existsByTitleIgnoreCase(title)) {
@@ -97,17 +109,20 @@ public class BlogService {
             );
         }
 
+        // 2. Generate unique slug
         String slug = generateUniqueSlug(title);
 
         String content = request.getContent().trim();
         String summary = request.getSummary();
 
+        // 3. Prepare content and summary
         if (summary == null || summary.isBlank()) {
             summary = generateSummary(content);
         } else{
             summary = summary.trim();
         }
 
+        // 4. Find category if provided
         Category category = null;
 
         if (request.getCategoryId() != null) {
@@ -117,11 +132,33 @@ public class BlogService {
                 ));
         }
 
+        // 5. Save featured Image
+        String featuredImagePath = null;
+
+        if (image != null && !image.isEmpty()) {
+            featuredImagePath = imageService.saveImage(image);
+
+            String savedImagePath = featuredImagePath;
+
+            // Delete uploaded image if the database traction rolls back
+            TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+                    @Override
+                    public void afterCompletion(int status) {
+                        if (status != TransactionSynchronization.STATUS_COMMITTED) {
+                            imageService.deleteImage(savedImagePath);
+                        }
+                    }
+                }
+            );
+        }
+
         Blog blog = new Blog();
 
         blog.setTitle(title);
         blog.setSlug(slug);
-        blog.setContent(request.getContent().trim());
+        blog.setContent(content);
+        blog.setFeaturedImagePath(featuredImagePath);
         blog.setSummary(summary);
         blog.setCategory(category);
         blog.setStatus("PUBLISHED");
@@ -147,7 +184,19 @@ public class BlogService {
 
 
     @Transactional 
-    public BlogDetailsResponse updateBlog(Long id, BlogUpdateRequest request) {
+    public BlogDetailsResponse updateBlog(
+        Long id,
+        BlogUpdateRequest request,
+        MultipartFile image
+    ) {
+
+        // Request validation
+        if (image != null && !image.isEmpty()
+            && request.isRemoveFeaturedImage()) {
+            throw new IllegalArgumentException(
+                "Can't upload and remove featured image in the same request"
+            );
+        }
 
         // Find existing blog
         Blog blog = blogRepository.findById(id)
@@ -184,9 +233,46 @@ public class BlogService {
             summary = summary.trim();
         }
 
+        // image handling
+        String oldImagePath = blog.getFeaturedImagePath();
+        String newImagePath = oldImagePath;
+
+        if (image != null && !image.isEmpty()) {
+            // Upload replacement image
+            newImagePath = imageService.saveImage(image);
+            String uploadedImagePath = newImagePath;
+            TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+                    @Override
+                    public void afterCompletion(int status) {
+                        if (status != TransactionSynchronization.STATUS_COMMITTED) {
+                            imageService.deleteImage(uploadedImagePath);
+                        }
+                    }
+                }
+            );
+        } else if (request.isRemoveFeaturedImage()) {
+            // Remove existing image
+            newImagePath = null;
+        }
+
+        // Replace Old image
+        boolean imageChanged = !Objects.equals(oldImagePath, newImagePath);
+        if (imageChanged && oldImagePath != null) {
+            TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        imageService.deleteImage(oldImagePath);
+                    }
+                }
+            );
+        }
+
         // Update Entity
         blog.setTitle(title);
         blog.setContent(content);
+        blog.setFeaturedImagePath(newImagePath);
         blog.setSummary(summary);
         blog.setCategory(category);
 
@@ -198,13 +284,26 @@ public class BlogService {
 
     @Transactional 
     public void deleteBlog(Long id) {
-        if (!blogRepository.existsById(id)) {
-            throw new ResourceNotFoundException(
+
+        Blog blog = blogRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException(
                 "Blog not found with ID: " + id
+            ));
+
+        String imagePath = blog.getFeaturedImagePath();
+
+        blogRepository.deleteById(id);
+
+        if (imagePath != null) {
+            TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        imageService.deleteImage(imagePath);
+                    }
+                }
             );
         }
-
-         blogRepository.deleteById(id);
     }
 
 

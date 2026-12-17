@@ -8,6 +8,11 @@ import CategoriesPage from "./features/category/pages/CategoriesPage";
 import CategoryPage from "./features/category/pages/CategoryPage";
 import AboutPage from "./pages/AboutPage"
 
+import AdminLoginPage from "./features/auth/pages/AdminLoginPage";    
+import ProtectedRoute from "./features/auth/components/ProtectedRoute";
+import AdminLayout from "./features/admin/layouts/AdminLayout";
+import AdminDashboardPage from "./features/admin/pages/AdminDashboardPage";
+
 function App() {
   return (
     <div className="flex flex-col min-h-screen">
@@ -18,6 +23,16 @@ function App() {
           <Route path="/categories" element={<CategoriesPage />} />
           <Route path="/categories/:slug" element={<CategoryPage />} />
           <Route path="/about" element={<AboutPage />} />
+        </Route>
+
+        {/* Public admin login */}
+        <Route path="/admin/login" element={<AdminLoginPage />} />
+
+        {/* Protected admin routes */}
+        <Route element={<ProtectedRoute />}>
+         <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminDashboardPage />} />
+         </Route>
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

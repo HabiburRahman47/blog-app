@@ -24,7 +24,7 @@ public class Admin {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
-    protected Admin() {
+    public Admin() {
     }
 
     @PrePersist

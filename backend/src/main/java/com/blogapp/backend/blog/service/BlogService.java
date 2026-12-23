@@ -87,6 +87,52 @@ public class BlogService {
 
     }
 
+
+    public BlogPageResponse getAdminBlogs(
+        int page,
+        int size,
+        String search,
+        String status
+    ) {
+        Pageable pageable = PageRequest.of(
+            page, 
+            size,
+            Sort.by("createdAt").descending()
+        );
+
+        Specification<Blog> specification = Specification
+            .where(BlogSpecification.hasSearchTerm(search));
+
+        if (status != null && !status.isBlank()) {
+            specification = specification.and(
+                BlogSpecification.hasStatus(status.trim().toUpperCase())
+            );
+        }
+
+        Page<Blog> blogPage = blogRepository.findAll(
+            specification,
+            pageable
+        );
+
+        List<BlogSummaryResponse> content = blogPage.getContent()
+            .stream()
+            .map(this::mapToSummaryResponse)
+            .toList();
+
+        return new BlogPageResponse(
+            content, 
+            blogPage.getNumber(), 
+            blogPage.getSize(), 
+            blogPage.getTotalElements(), 
+            blogPage.getTotalPages(), 
+            blogPage.isFirst(), 
+            blogPage.isLast()
+        );
+
+
+    }
+
+
     @Transactional(readOnly = true)
     public BlogDetailsResponse getBlogBySlug(String slug) {
         Blog blog = blogRepository.findBySlug(slug)

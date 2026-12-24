@@ -56,6 +56,12 @@ export default function AdminLayout() {
             >
               Dashboard
             </NavLink>
+
+            <NavLink
+             to="/admin/blogs"
+            >
+                All Blogs
+            </NavLink>
           </nav>
         </aside>
 

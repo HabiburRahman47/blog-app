@@ -8,7 +8,7 @@ function getCookie(name) {
     return cookie ? decodeURIComponent(cookie.split('=').slice(1).join('=')) : null
 }
 
-async function getCsrfToken() {
+export async function getCsrfToken() {
     const response = await fetch(`${API_BASE_URL}/auth/csrf`, {
         method: 'GET',
         credentials: 'include'
@@ -92,7 +92,8 @@ async function logout() {
 const authService = {
     login,
     getCurrentUser,
-    logout
+    logout,
+    getCsrfToken
 }
 
 export default authService

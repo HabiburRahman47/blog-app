@@ -71,6 +71,10 @@ public class BlogController {
         return ResponseEntity.ok(blogService.getBlogBySlug(slug));
     }
 
+    @GetMapping("/admin/blogs/{id}")
+    public ResponseEntity<BlogDetailsResponse> getBlogById(@PathVariable Long id) {
+        return ResponseEntity.ok(blogService.getBlogById(id));
+    }
 
     @PostMapping(
         value = "/admin/blogs",

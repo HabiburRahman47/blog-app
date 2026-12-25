@@ -56,3 +56,62 @@ export async function deleteBlog(id) {
         throw new Error(`Failed to delete blog: HTTP ${response.status}`)
     }
 }
+
+export async function getAdminBlogById(id) {
+    const response = await fetch(
+        `${API_BASE_URL}/admin/blogs/${id}`,
+        {
+            method: 'GET',
+            credentials: 'include'
+        }
+    )
+
+    if (!response.ok) {
+        throw new Error(
+            `Failed to fetch blog: HTTP ${response.status}`
+        )
+    }
+
+    return response.json()
+}
+
+export async function updateBlog(id, blogData, image = null) {
+    const csrfToken = await getCsrfToken()
+
+    const formData = new FormData()
+
+    formData.append(
+        'blog',
+        new Blob(
+            [JSON.stringify(blogData)],
+            {type: 'application/json'}
+        )
+    )
+
+    if (image) {
+        formData.append('image', image)
+    }
+
+    const response = await fetch(
+        `${API_BASE_URL}/admin/blogs/${id}`,
+        {
+            method: 'PUT',
+            credentials: 'include',
+            headers: {
+                'X-XSRF-TOKEN': csrfToken
+            },
+            body: formData
+        }
+    )
+
+    const data = await response.json().catch(() => null)
+
+    if (!response.ok) {
+        throw new Error(
+            data?.detail || `Failed to update blog: HTTP ${response.status}`
+        )
+    }
+
+    return data
+
+}

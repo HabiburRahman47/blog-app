@@ -13,6 +13,8 @@ import ProtectedRoute from "./features/auth/components/ProtectedRoute";
 import AdminLayout from "./features/admin/layouts/AdminLayout";
 import AdminDashboardPage from "./features/admin/pages/AdminDashboardPage";
 import AdminBlogsPage from "./features/admin/pages/AdminBlogsPage";
+import BlogForm from "./features/admin/components/BlogForm";
+import AdminBlogEditPage from "./features/admin/pages/AdminBlogEditPage";
 
 function App() {
   return (
@@ -34,6 +36,7 @@ function App() {
          <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<AdminDashboardPage />} />
             <Route path="blogs" element={<AdminBlogsPage />} />
+            <Route path="blogs/:id/edit" element={<AdminBlogEditPage />} />
          </Route>
         </Route>
 

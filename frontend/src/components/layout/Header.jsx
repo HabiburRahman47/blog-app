@@ -13,7 +13,7 @@ function Header() {
                 </Link>
 
                 {/* Navigation */}
-                <nav className="flex items-center gap-6">
+                <nav className="flex items-center gap-6">git 
                     <Link
                       to="/"
                       className="text-sm text-muted hover:text-accent"

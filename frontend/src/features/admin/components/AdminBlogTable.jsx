@@ -1,3 +1,5 @@
+import { Link } from "react-router"
+
 function AdminBlogTable({blogs, onDelete}) {
 
     if (blogs.length == 0) {
@@ -25,13 +27,13 @@ function AdminBlogTable({blogs, onDelete}) {
                             <td className="border p-3">{blog.categoryName || 'Uncategorized'}</td>
                             <td className="border p-3">{blog.createdAt ? new Date(blog.createdAt).toLocaleDateString() : '_'}</td>
                             <td className="border p-3">
-                                <button 
-                                    type="button" 
-                                    onClick={() => onDelete(blog)}
-                                    className="text-blue-600 mr-3"
+                                
+                                <Link
+                                    to={`/admin/blogs/${blog.id}/edit`}
+                                    className="mr-3 text-blue-600"
                                 >
                                     Edit
-                                </button>
+                                </Link>
 
                                 <button 
                                     type="button" 

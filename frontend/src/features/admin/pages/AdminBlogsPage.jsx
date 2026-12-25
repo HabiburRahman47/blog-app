@@ -102,36 +102,6 @@ function AdminBlogsPage() {
         </form>
 
         <p className="mb-2">Total blogs: {blogs.length}</p>
-        
-        {/* {blogs.length === 0 ? (
-            <p>No blogs found.</p>
-        ) : (
-            <div className="space-y-4">
-                {blogs.map(blog => (
-                    <div
-                        key={blog.id}
-                        className="border p-4 rounded-lg"
-                    >
-                        <h2 className="font-semibold">
-                            {blog.title}
-                        </h2>
-
-                        <p className="text-gray-600">
-                            {blog.summary}
-                        </p>
-
-                        <p className="text-sm text-gray-500">
-                            Category: {blog.categoryName || 'Uncategorized'} 
-                        </p>
-                        
-                    </div>
-                ))
-
-                }
-            </div>
-        )
-
-        } */}
 
         <AdminBlogTable 
             blogs={blogs}

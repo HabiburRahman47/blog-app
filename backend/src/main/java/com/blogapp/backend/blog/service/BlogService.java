@@ -140,6 +140,13 @@ public class BlogService {
         
         return mapToDetailsResponse(blog);
     }
+
+    @Transactional(readOnly = true)
+    public BlogDetailsResponse getBlogById(Long id) {
+        Blog blog = blogRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Blog not found"));
+        return mapToDetailsResponse(blog);
+    }
     
     @Transactional 
     public BlogDetailsResponse createBlog(

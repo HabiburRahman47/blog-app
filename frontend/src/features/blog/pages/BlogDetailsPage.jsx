@@ -1,12 +1,47 @@
 import { useParams } from "react-router";
-import blogs from "../data/blogs";
+// import blogs from "../data/blogs";
+import { useEffect, useState } from "react";
+import { getBlogBySlug } from "../api/blogApi";
 
 function BlogDetailsPage() {
     const { slug } = useParams();
+    const [blog, setBlog] = useState(null)
+    const [isLoading, setIsLoading] = useState(false)
+    const [error, setError] = useState("")
 
-    const blog = blogs.find(
-        (blog) => blog.slug.toLowerCase() === slug.toLowerCase()
-    );
+    useEffect(() => {
+        async function loadBlog(params) {
+            try {
+                setIsLoading(true)
+                setError("")
+
+                const data = await getBlogBySlug(slug)
+
+                setBlog(data)
+            } catch (err) {
+                setError(err.message || "Failed to load blog")
+            } finally {
+                setIsLoading(false)
+            }
+        }
+        loadBlog()
+    }, [slug])
+
+    if (isLoading) {
+        return <p className="p-6">Loading blog...</p>
+    }
+
+    if (error) {
+        return <p className="p-6 text-red-500">{error}</p>
+    }
+
+    if (!blog) {
+        return <p className="p-6">Blog not found.</p>
+    }
+
+    // const blog = blogs.find(
+    //     (blog) => blog.slug.toLowerCase() === slug.toLowerCase()
+    // );
 
     if (!blog) {
         return (

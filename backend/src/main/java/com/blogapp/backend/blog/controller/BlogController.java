@@ -54,11 +54,27 @@ public class BlogController {
         );
     }
 
+    @GetMapping("/admin/blogs")
+    public ResponseEntity<BlogPageResponse> getAdminBlogs(
+        @RequestParam(defaultValue = "0") @Min(0) int page,
+        @RequestParam(defaultValue = "10") @Max(10) int size,
+        @RequestParam(required = false) String search,
+        @RequestParam(required = false) String category
+    ) {
+        return ResponseEntity.ok(
+            blogService.getAdminBlogs(page, size, search, category)
+        );
+    }
+
     @GetMapping("/blogs/{slug}")
     public ResponseEntity<BlogDetailsResponse> getBlogBySlug(@PathVariable String slug) {
         return ResponseEntity.ok(blogService.getBlogBySlug(slug));
     }
 
+    @GetMapping("/admin/blogs/{id}")
+    public ResponseEntity<BlogDetailsResponse> getBlogById(@PathVariable Long id) {
+        return ResponseEntity.ok(blogService.getBlogById(id));
+    }
 
     @PostMapping(
         value = "/admin/blogs",

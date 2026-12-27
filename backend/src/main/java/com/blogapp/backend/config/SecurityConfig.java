@@ -74,6 +74,12 @@ public class SecurityConfig {
                     "/api/v1/auth/csrf"
                 ).permitAll()
 
+                // uploaded image url permission
+                .requestMatchers(
+                    HttpMethod.GET,
+                    "/uploads/blogs/**"
+                ).permitAll() 
+
                 // Everything else required authentication
                 .anyRequest().authenticated()
             )

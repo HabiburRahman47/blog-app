@@ -12,6 +12,11 @@ import AdminLoginPage from "./features/auth/pages/AdminLoginPage";
 import ProtectedRoute from "./features/auth/components/ProtectedRoute";
 import AdminLayout from "./features/admin/layouts/AdminLayout";
 import AdminDashboardPage from "./features/admin/pages/AdminDashboardPage";
+import AdminBlogsPage from "./features/admin/pages/AdminBlogsPage";
+import BlogForm from "./features/admin/components/BlogForm";
+import AdminBlogEditPage from "./features/admin/pages/AdminBlogEditPage";
+import AdminBlogCreatePage from "./features/admin/pages/AdminBlogCreatePage";
+import AdminCategoriesPage from "./features/admin/pages/AdminCategoriesPage";
 
 function App() {
   return (
@@ -32,6 +37,10 @@ function App() {
         <Route element={<ProtectedRoute />}>
          <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<AdminDashboardPage />} />
+            <Route path="blogs" element={<AdminBlogsPage />} />
+            <Route path="blogs/create" element={<AdminBlogCreatePage />} />
+            <Route path="blogs/:id/edit" element={<AdminBlogEditPage />} />
+            <Route path="categories" element={<AdminCategoriesPage />} />
          </Route>
         </Route>
 

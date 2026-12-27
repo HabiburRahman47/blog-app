@@ -45,13 +45,13 @@ function HomePage() {
 
   }, [currentPage, search]);
 
-  if (loading) {
-    return <p> Loading blogs...</p>
-  }
+  // if (loading) {
+  //   return <p> Loading blogs...</p>
+  // }
 
-  if (error) {
-    return <p>{error}</p>
-  }
+  // if (error) {
+  //   return <p>{error}</p>
+  // }
 
   return (
     <main className="mx-auto w-full max-w-3xl px-6 py-12">
@@ -79,7 +79,16 @@ function HomePage() {
       />
 
 
-      {blogPage.content.length > 0 ? (
+      {loading ? (
+        <p className="mt-8 text-center text-muted">
+          Loading blogs...
+        </p>
+      ) : error ? (
+        <p className="mt-8 text-center text-red-500">
+          {error}
+        </p>
+      ) :
+      blogPage.content.length > 0 ? (
         blogPage.content.map((blog) => (
           <BlogListItem key={blog.id} blog={blog} />
         ))

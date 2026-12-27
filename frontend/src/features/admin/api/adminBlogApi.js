@@ -115,3 +115,51 @@ export async function updateBlog(id, blogData, image = null) {
     return data
 
 }
+
+export async function createBlog(blogData, image = null) {
+    const csrfToken = await getCsrfToken()
+
+    const formData = new FormData()
+
+    // Only send fields accepted by BlogCreateRequest.
+    const requestData = {
+        title: blogData.title,
+        summary: blogData.summary,
+        content: blogData.content,
+        categoryId: blogData.categoryId
+    }
+
+    formData.append(
+        'blog',
+        new Blob(
+            [JSON.stringify(requestData)],
+            { type: 'application/json' }
+        )
+    )
+
+    if (image) {
+        formData.append('image', image)
+    }
+
+    const response = await fetch(
+        `${API_BASE_URL}/admin/blogs`,
+        {
+            method: 'POST',
+            credentials: 'include',
+            headers: {
+                'X-XSRF-TOKEN': csrfToken
+            },
+            body: formData
+        }
+    )
+
+    const data = await response.json().catch(() => null)
+
+    if (!response.ok) {
+        throw new Error(
+            data?.detail || `Failed to create blog: HTTP ${response.status}`
+        )
+    }
+
+    return data
+}
